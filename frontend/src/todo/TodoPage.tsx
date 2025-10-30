@@ -2,18 +2,19 @@ import {TodoItem} from "./TodoItem.tsx";
 import type {Todo} from "./Todo.ts";
 import {useEffect, useState} from "react";
 import {TodoDialog} from "./TodoDialog.tsx";
-import {addTodo, editTodo, getTodos, toggleStatus} from "./TodoClient.ts";
+import {addTodo, archiveTodo, editTodo, getTodos, toggleStatus} from "./TodoClient.ts";
 
 export const TodoPage = () => {
     const [todos, setTodos] = useState<Todo[]>([]);
     const [currentTodo, setCurrentTodo] = useState<Todo | undefined>()
     const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
+    const [shouldRefresh, setShouldRefresh] = useState<boolean>(false);
 
     useEffect(() => {
         (async () => {
             setTodos(await getTodos());
         })();
-    }, [])
+    }, [shouldRefresh])
 
     const handleAddTodo = async (todoToAdd: Todo) => {
         const savedTodo = await addTodo(todoToAdd);
@@ -28,6 +29,11 @@ export const TodoPage = () => {
     const handleEdit = (todo: Todo) => {
         setCurrentTodo(todo);
         setIsDialogOpen(true);
+    }
+
+    const handleArchive = async (todo: Todo) => {
+        await archiveTodo(todo);
+        setShouldRefresh(prev => !prev);
     }
 
     const handleOpen = () => {
@@ -70,7 +76,7 @@ export const TodoPage = () => {
             <h2 className={"text-4xl text-black mb-4"}>My Todo Page</h2>
             <button onClick={handleOpen} className={"border-black bg-gray-400 p-2 text-black w-[200px] h-[40px]"}>Add Todo</button>
             <ul>
-                {todos.map(todo => <TodoItem key={todo.id} todo={todo} handleToggle={handleToggle} handleEdit={handleEdit}/>)}
+                {todos.map(todo => <TodoItem key={todo.id} todo={todo} handleToggle={handleToggle} handleEdit={handleEdit} handleArchive={handleArchive}/>)}
             </ul>
             {isDialogOpen && <TodoDialog handleClose={handleClose} addTodo={handleAddTodo} editTodo={handleEditTodo} todoToEdit={currentTodo}/>}
         </>

@@ -49,4 +49,26 @@ public class TodoController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
+
+    @PostMapping("/archive")
+    public ResponseEntity<Void> archiveTodo(@RequestBody Todo hiddenTodo) {
+        todoService.archiveTodo(hiddenTodo);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/archive")
+    public ResponseEntity<List<Todo>> getAllArchived() {
+        List<Todo> todoList = todoService.getAllArchivedTodos();
+        return ResponseEntity.ok(todoList);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> hardDelete(@PathVariable Integer id){
+        try{
+            todoService.hardDelete(id);
+            return new ResponseEntity<>(HttpStatus.OK);
+        } catch(NoSuchElementException e){
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
 }

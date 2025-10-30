@@ -3,9 +3,12 @@ import type {Todo} from "./Todo.ts";
 interface TodoItemProps {
     todo: Todo,
     handleToggle: (id: number) => void,
-    handleEdit: (todo: Todo) => void
+    handleEdit: (todo: Todo) => void,
+    handleArchive: (todo: Todo) => void,
+    showDelete? : boolean,
+    onDelete?: any
 }
-export const TodoItem = ({todo, handleToggle, handleEdit}: TodoItemProps) => {
+export const TodoItem = ({todo, handleToggle, handleEdit, handleArchive, showDelete, onDelete}: TodoItemProps) => {
     return (
         <li aria-label={todo.name}
             className={"flex flex-row border-2 border-gray-600 bg-gray-300 m-2 p-2 justify-between"}>
@@ -26,6 +29,18 @@ export const TodoItem = ({todo, handleToggle, handleEdit}: TodoItemProps) => {
                 <button
                     className={"align-bottom border-black bg-gray-600 p-2 text-white h-[40px]"}
                     onClick={() => handleToggle(todo.id!)}>Mark {todo.status === "complete" ? "Incomplete" : "Complete"}</button>
+                <button
+                    className={"align-bottom border-black bg-gray-600 px-2 text-white h-[40px] mr-2 ml-2"}
+                    onClick={() => handleArchive(todo)}
+                >
+                    {!todo.hidden ? "Archive" : "Unhide"}
+                </button>
+                {showDelete && <button
+                onClick={() => {
+                    onDelete(todo.id)
+                }}>
+                    Delete
+                </button>}
             </div>
         </li>
     );

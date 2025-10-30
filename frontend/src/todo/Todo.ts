@@ -5,4 +5,5 @@ export type Todo = {
     status: "complete" | "incomplete",
     points?: number,
     assignee?: string
+    hidden?: boolean
 }

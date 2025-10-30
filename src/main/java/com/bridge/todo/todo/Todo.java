@@ -10,6 +10,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode
+@Builder
 public class Todo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,6 +20,7 @@ public class Todo {
     private Integer points;
     private String assignee;
     private String status = "incomplete";
+    private Boolean hidden = false;
 
     public Todo(Integer id, String name) {
         this.id = id;

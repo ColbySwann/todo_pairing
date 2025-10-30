@@ -141,6 +141,31 @@ public class TodoControllerTest {
         }
     }
 
+    @Nested
+    class archiveTodo {
+        @Test
+        void shouldAcceptPostRequest() throws Exception {
+            Todo testTodo = Todo.builder()
+                    .id(1)
+                    .name("test 1")
+                    .hidden(true)
+                    .build();
+            mvc.perform(post("/api/todo/archive")
+                    .contentType(APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(testTodo)))
+                    .andExpect(status().is2xxSuccessful());
+            verify(mockTodoService).archiveTodo(testTodo);
+        }
+
+        @Test
+        void shouldGetAllArchivedTodos() throws Exception {
+            List<Todo> testListOfTodos = List.of(Todo.builder().id(1).name("Hello").hidden(true).build(), Todo.builder().id(2).name("World").hidden(true).build());
+            when(mockTodoService.getAllArchivedTodos()).thenReturn(testListOfTodos);
+            mvc.perform(get("/api/todo/archive")).andExpect(content().json(mapper.writeValueAsString(testListOfTodos)));
+        }
+    }
+
+
 
 
 }

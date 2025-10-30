@@ -1,5 +1,5 @@
 import axios from "axios";
-import {addTodo, editTodo, getTodos, toggleStatus} from "../TodoClient.ts";
+import {addTodo, archiveTodo, editTodo, getArchivedTodos, getTodos, toggleStatus} from "../TodoClient.ts";
 import {expect} from "vitest";
 import type {Todo} from "../Todo.ts";
 
@@ -24,7 +24,8 @@ describe('Todo Client', () => {
             description: "Test description",
             assignee: "Test person",
             points: 5,
-            status: "incomplete"
+            status: "incomplete",
+            hidden: false
         }
         await addTodo(testTodoToAdd);
         expect(axiosSpy).toHaveBeenCalledWith('/api/todo', testTodoToAdd);
@@ -36,7 +37,8 @@ describe('Todo Client', () => {
             description: "Test description",
             assignee: "Test person",
             points: 5,
-            status: "incomplete"
+            status: "incomplete",
+            hidden: false
         }
         vi.spyOn(axios, 'post').mockResolvedValueOnce({ data: { ...testTodoToAdd, id: 1} });
         const result = await addTodo(testTodoToAdd);
@@ -64,10 +66,33 @@ describe('Todo Client', () => {
             description: "Test description",
             status: "incomplete",
             points: 5,
-            assignee: "Test person"
+            assignee: "Test person",
+            hidden: false
         };
         const axiosPostSpy = vi.spyOn(axios, 'post').mockResolvedValueOnce({});
         await editTodo(testTodo);
         expect(axiosPostSpy).toHaveBeenCalledWith("/api/todo/" + testTodo.id, testTodo);
     })
+
+    it('should call axios Post to update hidden field', async () => {
+        const testTodo: Todo = {
+            id: 2,
+            name: "Test todo",
+            description: "Test description",
+            status: "incomplete",
+            points: 5,
+            assignee: "Test person",
+            hidden: false
+        };
+        const axiosPostSpy = vi.spyOn(axios, 'post').mockResolvedValueOnce({});
+        await archiveTodo(testTodo);
+        expect(axiosPostSpy).toHaveBeenCalledWith("/api/todo/archive", testTodo);
+    });
+
+    it('should call axios Get to pull all archived Todos', async () => {
+        const testTodos = [{id: 1, name: "test 1", hidden: true}, {id: 2, name: "test 2", hidden: true}];
+        vi.spyOn(axios, 'get').mockResolvedValueOnce({ data: testTodos });
+        const result = await getArchivedTodos();
+        expect(testTodos).toEqual(result);
+    });
 });

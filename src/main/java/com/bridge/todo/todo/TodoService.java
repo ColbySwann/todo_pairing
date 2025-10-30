@@ -15,10 +15,11 @@ public class TodoService {
     };
 
     public List<Todo> getAllTodos() {
-        return todoRepository.findAll();
+        return todoRepository.findByHiddenFalse();
     }
 
     public Todo addTodo(Todo todoToAdd) {
+        todoToAdd.setHidden(false);
         return todoRepository.save(todoToAdd);
     }
 
@@ -35,5 +36,20 @@ public class TodoService {
     public void updateTodo(Todo updatedTodo) throws NoSuchElementException {
         todoRepository.findById(updatedTodo.getId()).orElseThrow();
         todoRepository.save(updatedTodo);
+    }
+
+    public void archiveTodo(Todo hiddenTodo) {
+        Todo updatedTodo = todoRepository.findById(hiddenTodo.getId()).orElseThrow();
+        updatedTodo.setHidden(!hiddenTodo.getHidden());
+        todoRepository.save(updatedTodo);
+    }
+
+    public List<Todo> getAllArchivedTodos() {
+        return todoRepository.findByHiddenTrue();
+    }
+
+    public void hardDelete(Integer id) {
+        todoRepository.findById(id).orElseThrow();
+        todoRepository.deleteById(id);
     }
 }
